@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Personal Job Seeker</title>
+<style>
+  body {
+    font-family: Inter, system-ui, Arial;
+    background: #f4f6fb;
+    margin: 0;
+    padding: 20px;
+    color: #1f2937;
+  }
+
+  h1, h2, h3 { margin: 0 0 10px; }
+
+  button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 10px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  button.secondary {
+    background: #6b7280;
+  }
+
+  button.ghost {
+    background: #eef2ff;
+    color: #1e3a8a;
+  }
+
+  button:hover { opacity: .9; }
+
+  input, textarea, select {
+    padding: 10px 12px;
+    border-radius: 7px;
+    border: 1px solid #e5e7eb;
+    font-size: 14px;
+    width: 100%;
+  }
+
+  textarea { resize: vertical; min-height: 60px; }
+
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 2px rgba(37,99,235,.15);
+  }
+
+  .hidden { display: none; }
+
+  /* HEADER */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 12px;
+  }
+
+  .client-pill {
+    background: #2563eb;
+    color: white;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+  }
+
+  .seeker-label {
+    font-size: 12px;
+    color: #6b7280;
+    margin-top: -4px;
+  }
+
+  /* DASHBOARD */
+  .dashboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .kpi {
+    background: white;
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.06);
+  }
+
+  .kpi span {
+    font-size: 12px;
+    color: #6b7280;
+  }
+
+  .kpi h2 {
+    margin: 6px 0 0;
+    font-size: 26px;
+  }
+
+  .charts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+
+  .chart-card {
+    background: white;
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.06);
+  }
+
+  /* CARDS */
+  .card {
+    background: white;
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 26px;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+  }
+
+  .section-title {
+    font-weight: 700;
+    font-size: 14px;
+    margin: 18px 0 10px;
+    color: #374151;
+  }
+
+  /* FORM GRID */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+  }
+
+  /* CLIENT PICKER */
+  .client-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .client-tile {
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: .15s;
+    font-weight: 600;
+  }
+
+  .client-tile:hover {
+    background: #eef2ff;
+    border-color: #c7d2fe;
+  }
+
+  .client-search {
+    max-width: 260px;
+  }
+
+  /* LIST */
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .job-card {
+    background: #f9fafb;
+    border-radius: 14px;
+    padding: 16px;
+    border: 1px solid #e5e7eb;
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+
+  .job-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+
+  .job-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 8px;
+  }
+
+  .job-title {
+    font-weight: 700;
+    font-size: 15px;
+  }
+
+  .job-company {
+    font-size: 13px;
+    color: #6b7280;
+  }
+
+  .badge {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .Applied { background: #dbeafe; color: #1d4ed8; }
+  .Pending { background: #fef3c7; color: #92400e; }
+  .Interview { background: #dcfce7; color: #166534; }
+  .Offer { background: #ede9fe; color: #6b21a8; }
+  .Hired { background: #ccfbf1; color: #065f46; }
+  .Rejected { background: #fee2e2; color: #991b1b; }
+
+  .pending-reason {
+    margin-top: 6px;
+    font-size: 12px;
+    color: #92400e;
+    font-weight: 600;
+  }
+
+  .job-meta {
+    margin-top: 10px;
+    font-size: 13px;
+    color: #374151;
+    line-height: 1.6;
+  }
+
+  .job-actions {
+    margin-top: 14px;
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 10px;
+  }
+
+  .job-actions select {
+    font-size: 13px;
+  }
+
+  .job-actions button {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+
+  .client-comment-box {
+    margin-top: 8px;
+  }
+
+  .client-comment-box textarea {
+    min-height: 50px;
+    font-size: 13px;
+  }
+
+  /* SEARCH + VIEW TOGGLE */
+  .toolbar {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .toolbar input {
+    max-width: 260px;
+  }
+
+  /* KANBAN */
+  .kanban {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 14px;
+    overflow-x: auto;
+  }
+
+  .kanban-column {
+    background: #f3f4f6;
+    border-radius: 14px;
+    padding: 10px;
+    min-height: 240px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .kanban-header {
+    font-weight: 700;
+    font-size: 13px;
+    text-align: center;
+    margin-bottom: 6px;
+  }
+
+  .kanban-card {
+    background: white;
+    border-radius: 10px;
+    padding: 10px;
+    border: 1px solid #e5e7eb;
+    cursor: grab;
+    font-size: 13px;
+  }
+
+  .kanban-card small {
+    display: block;
+    color: #6b7280;
+    margin-top: 2px;
+  }
+
+  .kanban-card textarea {
+    margin-top: 6px;
+    font-size: 12px;
+    min-height: 46px;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <h1 id="headerTitle">Personal Job Seeker</h1>
+    <div id="headerSeeker" class="seeker-label hidden"></div>
+  </div>
+  <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap">
+    <div id="clientNamePill" class="client-pill hidden"></div>
+    <button onclick="toggleClientForm()">➕ Nuevo Cliente</button>
+    <button class="secondary" onclick="editClient()">✏️ Editar Cliente</button>
+    <button class="secondary" onclick="toggleClientSwitcher()">Cambiar Cliente</button>
+  </div>
+</div>
+
+<!-- CLIENT SWITCHER -->
+<div id="clientSwitcherCard" class="card hidden">
+  <h3>👥 Seleccionar Cliente</h3>
+
+  <input id="clientSearchInput" class="client-search" placeholder="🔍 Buscar cliente..." oninput="renderClientPicker()" />
+
+  <div id="clientPicker" class="client-picker"></div>
+
+  <div style="margin-top:18px; display:flex; justify-content:flex-end">
+    <button class="secondary" onclick="closeClientSwitcher()">Cerrar</button>
+  </div>
+</div>
+
+<!-- CLIENT FORM -->
+<div id="clientFormCard" class="card hidden">
+  <h3 id="clientFormTitle">👤 Crear Perfil de Cliente</h3>
+  <div id="assignedSeekerPreview" class="seeker-label hidden"></div>
+
+  <div class="section-title">Asignación</div>
+  <div class="form-grid">
+    <input id="c_seeker" placeholder="Asignar Job Seeker / Consultor" />
+  </div>
+
+  <div class="section-title">Datos personales (cliente)</div>
+  <div class="form-grid">
+    <input id="c_nombre" placeholder="Nombre completo" />
+    <input id="c_correo" placeholder="Correo" />
+    <input id="c_direccion" placeholder="Dirección" />
+    <input id="c_telefono" placeholder="Teléfono" />
+    <input id="c_cedula" placeholder="Número de cédula" />
+    <input id="c_visa" placeholder="Visa / Licencia" />
+    <input id="c_nacimiento" type="date" placeholder="Fecha de nacimiento" />
+    <input id="c_linkedin" placeholder="LinkedIn" />
+    <input id="c_linkedin_pass" placeholder="LinkedIn contraseña" />
+    <input id="c_cv_link" placeholder="Link del CV" />
+  </div>
+
+  <div class="section-title">Perfil profesional</div>
+  <div class="form-grid">
+    <input id="c_puestos" placeholder="Puestos objetivo" />
+
+    <div>
+      <div style="font-size:13px; font-weight:600; margin-bottom:6px">Modalidad</div>
+      <div class="checkbox-group">
+        <label><input type="checkbox" value="Presencial" class="modalidad-check"> Presencial</label>
+        <label><input type="checkbox" value="Híbrido" class="modalidad-check"> Híbrido</label>
+        <label><input type="checkbox" value="Remoto" class="modalidad-check"> Remoto</label>
+      </div>
+    </div>
+
+    <div>
+      <div style="font-size:13px; font-weight:600; margin-bottom:6px">Expectativa salarial</div>
+      <div class="range-group">
+        <input id="c_expectativa_min" type="number" placeholder="Mínimo" />
+        <input id="c_expectativa_max" type="number" placeholder="Máximo" />
+      </div>
+    </div>
+
+    <input id="c_empresas" placeholder="Empresas objetivo" />
+  </div>
+
+  <div style="margin-top:20px; display:flex; gap:12px; justify-content:flex-end">
+    <button class="secondary" onclick="closeClientForm()">Cancelar</button>
+    <button onclick="saveClient()">Guardar Cliente</button>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboardSection" class="hidden">
+
+  <div class="dashboard">
+    <div class="kpi">
+      <span>Total aplicaciones</span>
+      <h2 id="kpiTotal">0</h2>
+    </div>
+    <div class="kpi">
+      <span>En entrevistas</span>
+      <h2 id="kpiInterview">0</h2>
+    </div>
+    <div class="kpi">
+      <span>Ofertas</span>
+      <h2 id="kpiOffer">0</h2>
+    </div>
+    <div class="kpi">
+      <span>Contratados</span>
+      <h2 id="kpiHired">0</h2>
+    </div>
+    <div class="kpi">
+      <span>Progreso total</span>
+      <h2 id="kpiProgress">0%</h2>
+    </div>
+    <div class="kpi">
+      <span>Fecha límite 15 puestos</span>
+      <h2 id="kpiDeadline">—</h2>
+      <input id="deadlineEditor" type="date" class="deadline-input" onchange="updateDeadline(this.value)" />
+    </div>
+  </div>
+
+  <div class="charts">
+    <div class="chart-card">
+      <h3>📈 Estado de aplicaciones</h3>
+      <canvas id="statusChart" height="180"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3>📊 Aplicaciones por empresa</h3>
+      <canvas id="companyChart" height="180"></canvas>
+    </div>
+  </div>
+
+  <!-- FORM -->
+  <div class="card">
+    <h3>➕ Nueva Aplicación</h3>
+    <div class="form-grid">
+      <input id="puesto" placeholder="Puesto" />
+      <input id="empresa" placeholder="Empresa" />
+      <input id="fecha" type="date" />
+      <input id="link" placeholder="Link de vacante" />
+
+      <select id="estado">
+        <option>Applied</option>
+        <option>Pending</option>
+        <option>Interview</option>
+        <option>Offer</option>
+        <option>Hired</option>
+        <option>Rejected</option>
+      </select>
+      <textarea id="requerimientos" placeholder="Requerimientos"></textarea>
+      <textarea id="comentarios" placeholder="Comentarios internos / recruiter"></textarea>
+    </div>
+    <button style="margin-top:16px" onclick="submitApplication()">Guardar aplicación</button>
+  </div>
+
+  <!-- LIST / KANBAN -->
+  <div class="card">
+    <div class="toolbar">
+      <h3 style="margin-right:auto">📋 Puestos / Aplicaciones</h3>
+      <input id="searchInput" placeholder="🔍 Buscar puesto o empresa..." oninput="renderAll()" />
+      <button class="ghost" onclick="switchView('list')">📄 Lista</button>
+      <button class="ghost" onclick="switchView('kanban')">🧩 Kanban</button>
+    </div>
+
+    <div id="jobListView">
+      <div class="list" id="jobList"></div>
+    </div>
+
+    <div id="kanbanView" class="hidden">
+      <div class="kanban" id="kanbanBoard"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ===================== STORAGE ===================== */
+const CLIENT_INDEX_KEY = "empleabilidad_clientes_index";
+let clientsIndex = JSON.parse(localStorage.getItem(CLIENT_INDEX_KEY)) || [];
+
+let currentClientId = null;
+let applications = [];
+let editingClient = false;
+let currentView = "list";
+
+/* ===================== INIT ===================== */
+window.onload = () => {
+  if (clientsIndex.length === 0) {
+    toggleClientForm(true);
+  } else {
+    const last = localStorage.getItem("empleabilidad_current_client");
+    if (last && clientsIndex.find(c => c.id === last)) {
+      loadClient(last);
+    }
+  }
+};
+
+/* ===================== CLIENT FORM ===================== */
+function toggleClientForm(forceOpen=false) {
+  editingClient = false;
+  clientFormTitle.innerText = "👤 Crear Perfil de Cliente";
+  assignedSeekerPreview.classList.add("hidden");
+  clearClientForm();
+  clientFormCard.classList.remove("hidden");
+  closeClientSwitcher();
+}
+
+function closeClientForm() {
+  clientFormCard.classList.add("hidden");
+}
+
+function editClient() {
+  if (!currentClientId) return alert("No hay cliente seleccionado.");
+  editingClient = true;
+  clientFormTitle.innerText = "✏️ Editar Perfil de Cliente";
+
+  const client = JSON.parse(localStorage.getItem("empleabilidad_client_" + currentClientId));
+  fillClientForm(client);
+  if (client.seeker) {
+    assignedSeekerPreview.innerText = "Asignado a: " + client.seeker;
+    assignedSeekerPreview.classList.remove("hidden");
+  }
+  clientFormCard.classList.remove("hidden");
+  closeClientSwitcher();
+}
+
+function saveClient() {
+  const nombre = c_nombre.value.trim();
+  if (!nombre) return alert("Debes ingresar el nombre del cliente.");
+
+  let id = currentClientId;
+
+  if (!editingClient) {
+    id = "cliente_" + Date.now();
+  }
+
+  const existing = editingClient
+    ? JSON.parse(localStorage.getItem("empleabilidad_client_" + id))
+    : null;
+
+  const startDate = existing?.startDate || new Date().toISOString().split("T")[0];
+  const deadline = existing?.deadline || addDays(startDate, 21);
+
+  const modalidades = [...document.querySelectorAll(".modalidad-check:checked")].map(c => c.value);
+
+  const client = {
+    id,
+    nombre,
+    seeker: c_seeker.value,
+    correo: c_correo.value,
+    direccion: c_direccion.value,
+    telefono: c_telefono.value,
+    cedula: c_cedula.value,
+    visa: c_visa.value,
+    nacimiento: c_nacimiento.value,
+    linkedin: c_linkedin.value,
+    linkedinPass: c_linkedin_pass.value,
+    cvLink: c_cv_link.value,
+    puestos: c_puestos.value,
+    modalidad: modalidades,
+    empresas: c_empresas.value,
+    expectativaMin: c_expectativa_min.value,
+    expectativaMax: c_expectativa_max.value,
+    startDate,
+    deadline
+  };
+
+  if (!editingClient) {
+    clientsIndex.push({ id, nombre });
+    localStorage.setItem("empleabilidad_apps_" + id, JSON.stringify([]));
+  } else {
+    const idx = clientsIndex.findIndex(c => c.id === id);
+    clientsIndex[idx].nombre = nombre;
+  }
+
+  localStorage.setItem(CLIENT_INDEX_KEY, JSON.stringify(clientsIndex));
+  localStorage.setItem("empleabilidad_client_" + id, JSON.stringify(client));
+  localStorage.setItem("empleabilidad_current_client", id);
+
+  closeClientForm();
+  loadClient(id);
+}
+
+/* ===================== CLIENT SWITCHER ===================== */
+function toggleClientSwitcher() {
+  if (clientsIndex.length === 0) return toggleClientForm(true);
+
+  renderClientPicker();
+  clientSwitcherCard.classList.toggle("hidden");
+  clientFormCard.classList.add("hidden");
+}
+
+function closeClientSwitcher() {
+  clientSwitcherCard.classList.add("hidden");
+}
+
+function renderClientPicker() {
+  const container = document.getElementById("clientPicker");
+  const q = clientSearchInput.value.toLowerCase();
+  container.innerHTML = "";
+
+  clientsIndex
+    .filter(c => c.nombre.toLowerCase().includes(q))
+    .forEach(c => {
+      const tile = document.createElement("div");
+      tile.className = "client-tile";
+      tile.innerText = c.nombre;
+      tile.onclick = () => {
+        loadClient(c.id);
+        closeClientSwitcher();
+      };
+      container.appendChild(tile);
+    });
+}
+
+/* ===================== CLIENT LOAD ===================== */
+function loadClient(id) {
+  currentClientId = id;
+  localStorage.setItem("empleabilidad_current_client", id);
+
+  const client = JSON.parse(localStorage.getItem("empleabilidad_client_" + id));
+  applications = JSON.parse(localStorage.getItem("empleabilidad_apps_" + id)) || [];
+
+  headerTitle.innerText = `Personal Job Seeker · ${client.nombre}`;
+  clientNamePill.innerText = client.nombre;
+  clientNamePill.classList.remove("hidden");
+
+  if (client.seeker) {
+    headerSeeker.innerText = "Seeker: " + client.seeker;
+    headerSeeker.classList.remove("hidden");
+  } else {
+    headerSeeker.classList.add("hidden");
+  }
+
+  dashboardSection.classList.remove("hidden");
+
+  kpiDeadline.innerText = formatDate(client.deadline);
+  deadlineEditor.value = client.deadline;
+
+  renderAll();
+}
+
+/* ===================== DEADLINE ===================== */
+function updateDeadline(newDate) {
+  const client = JSON.parse(localStorage.getItem("empleabilidad_client_" + currentClientId));
+  client.deadline = newDate;
+  localStorage.setItem("empleabilidad_client_" + currentClientId, JSON.stringify(client));
+  kpiDeadline.innerText = formatDate(newDate);
+}
+
+/* ===================== APPLICATION FORM ===================== */
+function submitApplication() {
+  const record = {
+    id: Date.now(),
+    Puesto: puesto.value,
+    Empresa: empresa.value,
+    Fecha: fecha.value,
+    Link: link.value,
+    Requerimientos: requerimientos.value,
+    Comentarios: comentarios.value,
+    ClienteComentarios: "",
+    Estado: estado.value,
+    PendingReason: ""
+  };
+
+  applications.push(record);
+  persistApps();
+  clearForm();
+  renderAll();
+}
+
+function persistApps() {
+  localStorage.setItem("empleabilidad_apps_" + currentClientId, JSON.stringify(applications));
+}
+
+function clearForm() {
+  puesto.value = "";
+  empresa.value = "";
+  fecha.value = "";
+  link.value = "";
+  requerimientos.value = "";
+  comentarios.value = "";
+  estado.value = "Applied";
+}
+
+/* ===================== RENDER ===================== */
+function renderAll() {
+  renderKPIs();
+  renderCharts();
+  if (currentView === "list") renderList();
+  else renderKanban();
+}
+
+/* ---------- KPIs ---------- */
+function renderKPIs() {
+  const total = applications.length;
+  const interview = applications.filter(d => d.Estado === "Interview").length;
+  const offer = applications.filter(d => d.Estado === "Offer").length;
+  const hired = applications.filter(d => d.Estado === "Hired").length;
+  const progress = total === 0 ? 0 : Math.round((hired / total) * 100);
+
+  kpiTotal.innerText = total;
+  kpiInterview.innerText = interview;
+  kpiOffer.innerText = offer;
+  kpiHired.innerText = hired;
+  kpiProgress.innerText = progress + "%";
+}
+
+/* ---------- CHARTS ---------- */
+function renderCharts() {
+  renderStatusChart();
+  renderCompanyChart();
+}
+
+function renderStatusChart() {
+  const canvas = document.getElementById("statusChart");
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  const states = ["Applied","Pending","Interview","Offer","Hired","Rejected"];
+  const counts = states.map(s => applications.filter(a => a.Estado === s).length);
+  const max = Math.max(...counts, 1);
+  const barWidth = 36;
+  const gap = 22;
+  const baseY = canvas.height - 30;
+
+  const colors = {
+    Applied:"#2563eb",
+    Pending:"#f59e0b",
+    Interview:"#16a34a",
+    Offer:"#7c3aed",
+    Hired:"#0f766e",
+    Rejected:"#dc2626"
+  };
+
+  states.forEach((s, i) => {
+    const h = (counts[i] / max) * (canvas.height - 60);
+    const x = 40 + i * (barWidth + gap);
+    const y = baseY - h;
+
+    ctx.fillStyle = colors[s];
+    ctx.fillRect(x, y, barWidth, h);
+
+    ctx.fillStyle = "#374151";
+    ctx.font = "12px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText(counts[i], x + barWidth/2, y - 6);
+    ctx.fillText(s, x + barWidth/2, baseY + 14);
+  });
+}
+
+function renderCompanyChart() {
+  const canvas = document.getElementById("companyChart");
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  const grouped = {};
+  applications.forEach(a => {
+    grouped[a.Empresa] = (grouped[a.Empresa] || 0) + 1;
+  });
+
+  const entries = Object.entries(grouped).slice(0, 5);
+  const max = Math.max(...entries.map(e => e[1]), 1);
+  const barHeight = 22;
+  const gap = 12;
+
+  entries.forEach(([company, count], i) => {
+    const y = 30 + i * (barHeight + gap);
+    const w = (count / max) * (canvas.width - 140);
+
+    ctx.fillStyle = "#60a5fa";
+    ctx.fillRect(120, y, w, barHeight);
+
+    ctx.fillStyle = "#374151";
+    ctx.font = "13px Arial";
+    ctx.textAlign = "left";
+    ctx.fillText(company, 10, y + 15);
+    ctx.fillText(count, 130 + w, y + 15);
+  });
+}
+
+/* ---------- SEARCH ---------- */
+function getFilteredApps() {
+  const q = searchInput.value.toLowerCase();
+  if (!q) return applications;
+  return applications.filter(a =>
+    a.Puesto.toLowerCase().includes(q) ||
+    a.Empresa.toLowerCase().includes(q)
+  );
+}
+
+/* ---------- LIST ---------- */
+function renderList() {
+  const container = document.getElementById("jobList");
+  container.innerHTML = "";
+
+  getFilteredApps().forEach(row => {
+    const card = document.createElement("div");
+    card.className = "job-card";
+
+    const pendingReasonHTML = row.Estado === "Pending" && row.PendingReason
+      ? `<div class="pending-reason">Motivo: ${row.PendingReason}</div>`
+      : "";
+
+    const pendingReasonSelector = row.Estado === "Pending" ? `
+      <div style="margin-top:8px;">
+        <select onchange="setPendingReason(${row.id}, this.value)">
+          <option value="">Seleccionar motivo</option>
+          <option value="Falta confirmación de cuenta" ${row.PendingReason==="Falta confirmación de cuenta"?"selected":""}>Falta confirmación de cuenta</option>
+          <option value="Acceso a LinkedIn requerido" ${row.PendingReason==="Acceso a LinkedIn requerido"?"selected":""}>Acceso a LinkedIn requerido</option>
+          <option value="Esperando feedback del reclutador" ${row.PendingReason==="Esperando feedback del reclutador"?"selected":""}>Esperando feedback del reclutador</option>
+        </select>
+      </div>
+    ` : "";
+
+    const whatsappBtn = (row.Estado === "Pending" && row.PendingReason === "Acceso a LinkedIn requerido")
+      ? `<button onclick="sendReminder(${row.id}, 'whatsapp')">💬</button>`
+      : "";
+
+    card.innerHTML = `
+      <div class="job-header">
+        <div>
+          <div class="job-title">${row.Puesto}</div>
+          <div class="job-company">${row.Empresa}</div>
+        </div>
+        <div>
+          <span class="badge ${row.Estado}">${row.Estado}</span>
+          ${pendingReasonHTML}
+        </div>
+      </div>
+
+      <div class="job-meta">
+        <strong>Fecha:</strong> ${row.Fecha || "-"}<br>
+        <strong>Requerimientos:</strong> ${row.Requerimientos || "-"}<br>
+        <strong>Comentarios internos:</strong> ${row.Comentarios || "-"}<br>
+        <a href="${row.Link}" target="_blank">🔗 Ver vacante</a>
+      </div>
+
+      <div class="client-comment-box">
+        <textarea placeholder="💬 Comentarios del cliente..." oninput="updateClientComment(${row.id}, this.value)">${row.ClienteComentarios || ""}</textarea>
+      </div>
+
+      ${pendingReasonSelector}
+
+      <div class="job-actions">
+        <select onchange="updateStatus(${row.id}, this.value)">
+          <option ${row.Estado==="Applied"?"selected":""}>Applied</option>
+          <option ${row.Estado==="Pending"?"selected":""}>Pending</option>
+          <option ${row.Estado==="Interview"?"selected":""}>Interview</option>
+          <option ${row.Estado==="Offer"?"selected":""}>Offer</option>
+          <option ${row.Estado==="Hired"?"selected":""}>Hired</option>
+          <option ${row.Estado==="Rejected"?"selected":""}>Rejected</option>
+        </select>
+
+        <button onclick="sendReminder(${row.id}, 'email')">📧</button>
+        ${whatsappBtn}
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+/* ---------- KANBAN ---------- */
+function renderKanban() {
+  const board = document.getElementById("kanbanBoard");
+  board.innerHTML = "";
+
+  const states = ["Applied","Pending","Interview","Offer","Hired","Rejected"];
+
+  states.forEach(state => {
+    const col = document.createElement("div");
+    col.className = "kanban-column";
+    col.dataset.state = state;
+    col.ondragover = e => e.preventDefault();
+    col.ondrop = e => onDrop(e, state);
+
+    col.innerHTML = `<div class="kanban-header">${state}</div>`;
+
+    getFilteredApps()
+      .filter(a => a.Estado === state)
+      .forEach(app => {
+        const card = document.createElement("div");
+        card.className = "kanban-card";
+        card.draggable = true;
+        card.ondragstart = e => onDrag(e, app.id);
+        card.innerHTML = `
+          <strong>${app.Puesto}</strong>
+          <small>${app.Empresa}</small>
+          ${app.Estado==="Pending" && app.PendingReason ? `<small>⚠ ${app.PendingReason}</small>` : ""}
+          <textarea placeholder="💬 Cliente..." oninput="updateClientComment(${app.id}, this.value)">${app.ClienteComentarios || ""}</textarea>
+        `;
+        col.appendChild(card);
+      });
+
+    board.appendChild(col);
+  });
+}
+
+function onDrag(e, id) {
+  e.dataTransfer.setData("text/plain", id);
+}
+
+function onDrop(e, newState) {
+  const id = Number(e.dataTransfer.getData("text/plain"));
+  const row = applications.find(r => r.id === id);
+  row.Estado = newState;
+  if (newState !== "Pending") row.PendingReason = "";
+  persistApps();
+  renderAll();
+}
+
+/* ---------- VIEW SWITCH ---------- */
+function switchView(view) {
+  currentView = view;
+  jobListView.classList.toggle("hidden", view !== "list");
+  kanbanView.classList.toggle("hidden", view !== "kanban");
+  renderAll();
+}
+
+/* ===================== ACTIONS ===================== */
+function updateStatus(id, status) {
+  const row = applications.find(r => r.id === id);
+  row.Estado = status;
+  if (status !== "Pending") row.PendingReason = "";
+  persistApps();
+  renderAll();
+}
+
+function setPendingReason(id, reason) {
+  const row = applications.find(r => r.id === id);
+  row.PendingReason = reason;
+  persistApps();
+  renderAll();
+}
+
+function updateClientComment(id, value) {
+  const row = applications.find(r => r.id === id);
+  row.ClienteComentarios = value;
+  persistApps();
+}
+
+/* ---------- REMINDERS ---------- */
+function sendReminder(id, type) {
+  const row = applications.find(r => r.id === id);
+  const client = JSON.parse(localStorage.getItem("empleabilidad_client_" + currentClientId));
+
+  const msg = `Hola ${client.nombre}, necesitamos tu apoyo para completar información pendiente del puesto ${row.Puesto} en ${row.Empresa}.`;
+
+  if (type === "email") {
+    const subject = encodeURIComponent("Pendiente aplicación laboral");
+    const body = encodeURIComponent(msg);
+    window.location.href = `mailto:${client.correo}?subject=${subject}&body=${body}`;
+  } 
+  else if (type === "whatsapp") {
+    const body = encodeURIComponent(msg);
+    window.open(`https://wa.me/${client.telefono}?text=${body}`, "_blank");
+  }
+}
+
+/* ===================== HELPERS ===================== */
+function clearClientForm() {
+  document.querySelectorAll("#clientFormCard input").forEach(el => el.value = "");
+  document.querySelectorAll(".modalidad-check").forEach(c => c.checked = false);
+  c_expectativa_min.value = "";
+  c_expectativa_max.value = "";
+}
+
+function fillClientForm(c) {
+  c_seeker.value = c.seeker || "";
+  c_nombre.value = c.nombre || "";
+  c_correo.value = c.correo || "";
+  c_direccion.value = c.direccion || "";
+  c_telefono.value = c.telefono || "";
+  c_cedula.value = c.cedula || "";
+  c_visa.value = c.visa || "";
+  c_nacimiento.value = c.nacimiento || "";
+  c_linkedin.value = c.linkedin || "";
+  c_linkedin_pass.value = c.linkedinPass || "";
+  c_cv_link.value = c.cvLink || "";
+  c_puestos.value = c.puestos || "";
+  c_empresas.value = c.empresas || "";
+  c_expectativa_min.value = c.expectativaMin || "";
+  c_expectativa_max.value = c.expectativaMax || "";
+
+  if (Array.isArray(c.modalidad)) {
+    document.querySelectorAll(".modalidad-check").forEach(box => {
+      box.checked = c.modalidad.includes(box.value);
+    });
+  }
+}
+
+function addDays(dateStr, days) {
+  const d = new Date(dateStr);
+  d.setDate(d.getDate() + days);
+  return d.toISOString().split("T")[0];
+}
+
+function formatDate(dateStr) {
+  const d = new Date(dateStr);
+  return d.toLocaleDateString("es-CR");
+}
+</script>
+
+</body>
+</html>
